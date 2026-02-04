@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!-- <!DOCTYPE html>
 <html>
 <head>
   <title>Dashboard - CodeVault</title>
@@ -45,5 +45,235 @@ async function logout() {
 loadFiles();
 </script>
 <script src="theme.js"></script>
+</body>
+</html> -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - CodeVault</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Fira+Code:wght@400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --bg-dark: #0f172a;
+      --sidebar-bg: rgba(15, 23, 42, 0.9);
+      --card-bg: rgba(30, 41, 59, 0.5);
+      --text-main: #f8fafc;
+      --text-dim: #94a3b8;
+      --border: rgba(255, 255, 255, 0.08);
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background: #0f172a;
+      color: var(--text-main);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar Navigation */
+    nav {
+      width: 260px;
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 1.5rem;
+      backdrop-filter: blur(10px);
+    }
+
+    .brand {
+      font-family: 'Fira Code', monospace;
+      font-size: 1.4rem;
+      font-weight: 600;
+      background: linear-gradient(to right, #818cf8, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 2.5rem;
+    }
+
+    .nav-links {
+      flex-grow: 1;
+    }
+
+    .nav-btn {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 8px;
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      text-align: left;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 0.95rem;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: white;
+    }
+
+    .nav-btn.active {
+      background: var(--primary);
+      color: white;
+    }
+
+    /* Main Content Area */
+    main {
+      flex-grow: 1;
+      padding: 2.5rem;
+      overflow-y: auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    /* File Grid */
+    .file-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .file-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s;
+      position: relative;
+    }
+
+    .file-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--primary);
+      background: rgba(30, 41, 59, 0.8);
+    }
+
+    .file-icon {
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+      display: block;
+    }
+
+    .filename {
+      font-weight: 600;
+      font-size: 1.1rem;
+      margin-bottom: 0.5rem;
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .date {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      font-family: 'Fira Code', monospace;
+    }
+
+    /* Empty State */
+    #empty-state {
+      text-align: center;
+      margin-top: 4rem;
+      color: var(--text-dim);
+    }
+
+    @media (max-width: 768px) {
+      body { flex-direction: column; }
+      nav { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="brand">CodeVault</div>
+    <div class="nav-links">
+      <button class="nav-btn active">📁 My Files</button>
+      <button class="nav-btn" onclick="window.location.href='changepassword.html'">🔑 Security</button>
+    </div>
+    <button class="nav-btn" onclick="logout()">🚪 Logout</button>
+  </nav>
+
+  <main>
+    <header>
+      <div>
+        <h1 style="margin:0">Dashboard</h1>
+        <p style="color: var(--text-dim); margin-top: 5px;">Manage your encrypted code snippets</p>
+      </div>
+      <button class="btn-primary" onclick="window.location.href='newfile.html'">+ New File</button>
+    </header>
+
+    <div class="file-grid" id="file-list">
+      <div id="empty-state">Scanning vault for files...</div>
+    </div>
+  </main>
+
+<script>
+async function loadFiles() {
+  const res = await fetch('/api/files');
+  const fileListContainer = document.getElementById('file-list');
+  
+  if (res.ok) {
+    const files = await res.json();
+    
+    if (files.length === 0) {
+      fileListContainer.innerHTML = '<div id="empty-state">No files found. Create your first one!</div>';
+      return;
+    }
+
+    fileListContainer.innerHTML = files.map(file => `
+      <div class="file-card" onclick="viewFile('${file._id}')">
+        <span class="file-icon">📄</span>
+        <span class="filename">${file.filename}</span>
+        <div class="date">${new Date(file.createdAt).toLocaleDateString()} • ${new Date(file.createdAt).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>
+      </div>
+    `).join('');
+  } else {
+    window.location.href = 'index.html';
+  }
+}
+
+function viewFile(id) {
+  window.location.href = 'viewfile.html?id=' + id;
+}
+
+async function logout() {
+  if(confirm("Are you sure you want to logout?")) {
+    await fetch('/api/logout');
+    window.location.href = 'index.html';
+  }
+}
+
+loadFiles();
+</script>
 </body>
 </html>
