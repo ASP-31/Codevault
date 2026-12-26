@@ -1,226 +1,34 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en" data-theme="dark">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>View File - CodeVault</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Fira+Code:wght@400&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --primary: #6366f1;
-      --danger: #ef4444;
-      --bg-dark: #0f172a;
-      --card-bg: #1e293b;
-      --text-main: #f8fafc;
-      --text-dim: #94a3b8;
-      --border: rgba(255, 255, 255, 0.1);
-    }
-
-    body {
-      margin: 0;
-      font-family: 'Inter', sans-serif;
-      background-color: var(--bg-dark);
-      color: var(--text-main);
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-    }
-
-    header {
-      padding: 0.75rem 1.5rem;
-      background: rgba(15, 23, 42, 0.8);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .brand {
-      font-family: 'Fira Code', monospace;
-      color: var(--primary);
-      text-decoration: none;
-      font-weight: 600;
-    }
-
-    .main-container {
-      max-width: 900px;
-      margin: 2rem auto;
-      width: 95%;
-      flex-grow: 1;
-    }
-
-    .file-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      margin-bottom: 1rem;
-    }
-
-    h2 {
-      margin: 0;
-      font-size: 1.75rem;
-      font-weight: 600;
-      letter-spacing: -0.5px;
-    }
-
-    .code-container {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      position: relative;
-      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
-    }
-
-    .code-header {
-      background: rgba(0, 0, 0, 0.2);
-      padding: 10px 20px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: flex-end;
-      border-radius: 12px 12px 0 0;
-    }
-
-    pre {
-      margin: 0;
-      padding: 20px;
-      overflow-x: auto;
-      font-family: 'Fira Code', monospace;
-      font-size: 14px;
-      line-height: 1.6;
-      color: #e2e8f0;
-    }
-
-    /* Buttons */
-    .btn {
-      padding: 8px 16px;
-      border-radius: 6px;
-      font-weight: 600;
-      cursor: pointer;
-      font-size: 0.85rem;
-      transition: all 0.2s;
-      border: 1px solid var(--border);
-      background: rgba(255,255,255,0.05);
-      color: var(--text-main);
-    }
-
-    .btn:hover { background: rgba(255,255,255,0.1); }
-    
-    .btn-primary { background: var(--primary); border: none; }
-    .btn-primary:hover { background: var(--primary-hover); }
-
-    .btn-danger:hover {
-      background: var(--danger);
-      border-color: var(--danger);
-      color: white;
-    }
-
-    .copy-btn {
-      font-size: 0.75rem;
-      background: transparent;
-      border: 1px solid var(--primary);
-      color: var(--primary);
-    }
-
-    .copy-btn:hover {
-      background: var(--primary);
-      color: white;
-    }
-
-    .actions-bar {
-      margin-top: 1.5rem;
-      display: flex;
-      gap: 10px;
-    }
-
-    /* Scrollbar */
-    pre::-webkit-scrollbar { height: 8px; }
-    pre::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0a0b0e">
+  <meta name="description" content="View a saved code snippet in CodeVault.">
+  <title>Snippet — CodeVault</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <script>
+    try {
+      var savedTheme = localStorage.getItem('theme');
+      document.documentElement.dataset.theme = savedTheme === 'light' ? 'light' : 'dark';
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="assets/base.css">
+  <link rel="stylesheet" href="assets/app.css">
+  <script type="module" src="assets/js/view.js"></script>
 </head>
-<body>
-
-  <header>
-    <a href="dashboard.html" class="brand">Vault // Viewer</a>
-    <div style="display: flex; gap: 15px; align-items: center;">
-      <button id="themeToggle" style="background:none; border:none; cursor:pointer;">🌙</button>
-      <button class="btn btn-outline" onclick="logout()">Logout</button>
-    </div>
-  </header>
-
-  <div class="main-container">
-    <div class="file-header">
-      <div>
-        <p style="color: var(--text-dim); font-size: 0.8rem; margin-bottom: 4px; text-transform: uppercase;">Secure Snippet</p>
-        <h2 id="filename">Loading...</h2>
-      </div>
-      <button class="btn copy-btn" onclick="copyCode()">Copy Code</button>
-    </div>
-
-    <div class="code-container">
-      <div class="code-header">
-        <span style="font-size: 0.7rem; color: var(--text-dim); font-family: 'Fira Code';">READ_ONLY</span>
-      </div>
-      <pre id="filecontent">// Accessing encrypted vault...</pre>
-    </div>
-
-    <div class="actions-bar">
-      <button class="btn btn-primary" onclick="editFile()">Edit File</button>
-      <button class="btn btn-danger" onclick="deleteFile()">Delete</button>
-      <button class="btn" onclick="window.location.href='dashboard.html'">Back to Dashboard</button>
+<body data-page="view">
+  <div id="app" class="boot">
+    <div class="boot__inner">
+      <div class="boot__mark" aria-hidden="true">&lt;/&gt;</div>
+      <span class="boot__word">CodeVault</span>
+      <div class="boot__loader" aria-hidden="true"><span></span><span></span><span></span></div>
+      <span>Opening snippet…</span>
     </div>
   </div>
-
-<script>
-let currentFileId = null;
-
-async function loadFile() {
-  const params = new URLSearchParams(window.location.search);
-  currentFileId = params.get('id');
-  
-  try {
-    const res = await fetch('/api/files/' + currentFileId);
-    if (res.ok) {
-      const file = await res.json();
-      document.getElementById('filename').textContent = file.filename;
-      document.getElementById('filecontent').textContent = file.content;
-    } else {
-      window.location.href = 'dashboard.html';
-    }
-  } catch (err) {
-    console.error("Vault access denied.");
-  }
-}
-
-function copyCode() {
-  const content = document.getElementById('filecontent').textContent;
-  navigator.clipboard.writeText(content);
-  const copyBtn = document.querySelector('.copy-btn');
-  copyBtn.innerText = 'Copied!';
-  setTimeout(() => copyBtn.innerText = 'Copy Code', 2000);
-}
-
-function editFile() {
-  window.location.href = 'editfile.html?id=' + currentFileId;
-}
-
-async function deleteFile() {
-  if (!confirm('Are you sure you want to permanently delete this file?')) return;
-  
-  const res = await fetch('/api/files/' + currentFileId, { method: 'DELETE' });
-  if (res.ok) {
-    window.location.href = 'dashboard.html';
-  } else {
-    alert("Error deleting file.");
-  }
-}
-
-async function logout() {
-  await fetch('/api/logout');
-  window.location.href = 'index.html';
-}
-
-loadFile();
-</script>
+  <noscript>
+    <p style="padding:24px;text-align:center">CodeVault needs JavaScript enabled to view snippets.</p>
+  </noscript>
 </body>
 </html>

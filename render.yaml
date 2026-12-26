@@ -10,8 +10,10 @@ services:
     startCommand: node server.js
     envVars:
       - key: MONGODB_URI
-        value: your_mongo_url
-      - key: JWT_SECRET
-        value: your_secret
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: NODE_ENV
+        value: production
       - key: PORT
         value: 3000

@@ -1,37 +1,34 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="en" data-theme="dark">
 <head>
-  <title>Activity Log - CodeVault</title>
-  <link rel="stylesheet" href="styles.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0a0b0e">
+  <meta name="description" content="A timeline of when your CodeVault snippets were created and last updated.">
+  <title>Activity — CodeVault</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <script>
+    try {
+      var savedTheme = localStorage.getItem('theme');
+      document.documentElement.dataset.theme = savedTheme === 'light' ? 'light' : 'dark';
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="assets/base.css">
+  <link rel="stylesheet" href="assets/app.css">
+  <script type="module" src="assets/js/activity.js"></script>
 </head>
-<body>
-  <header>
-    CodeVault
-    <button class="logout" onclick="logout()">Logout</button>
-  </header>
-
-  <h2 style="text-align:center; margin-top:1rem;">My Activity</h2>
-  <ul id="activity-list" style="padding: 1rem;"></ul>
-  <button style="margin: 1rem;" onclick="window.location.href='dashboard.html'">Back</button>
-
-<script>
-async function loadActivity() {
-  const res = await fetch('/api/activity');
-  if (res.ok) {
-    const activity = await res.json();
-    document.getElementById('activity-list').innerHTML =
-      activity.map(a => `<li>${a.action} — ${new Date(a.timestamp).toLocaleString()}</li>`).join('');
-  } else {
-    window.location.href = 'index.html';
-  }
-}
-
-async function logout() {
-  await fetch('/api/logout');
-  window.location.href = 'index.html';
-}
-
-loadActivity();
-</script>
+<body data-page="activity">
+  <div id="app" class="boot">
+    <div class="boot__inner">
+      <div class="boot__mark" aria-hidden="true">&lt;/&gt;</div>
+      <span class="boot__word">CodeVault</span>
+      <div class="boot__loader" aria-hidden="true"><span></span><span></span><span></span></div>
+      <span>Loading activity…</span>
+    </div>
+  </div>
+  <noscript>
+    <p style="padding:24px;text-align:center">CodeVault needs JavaScript enabled to show activity.</p>
+  </noscript>
 </body>
 </html>

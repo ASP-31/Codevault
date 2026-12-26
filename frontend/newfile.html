@@ -1,51 +1,34 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="en" data-theme="dark">
 <head>
-  <title>New File - CodeVault</title>
-  <link rel="stylesheet" href="styles.css">
-
-
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0a0b0e">
+  <meta name="description" content="Create a new code snippet in CodeVault.">
+  <title>New snippet — CodeVault</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <script>
+    try {
+      var savedTheme = localStorage.getItem('theme');
+      document.documentElement.dataset.theme = savedTheme === 'light' ? 'light' : 'dark';
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="assets/base.css">
+  <link rel="stylesheet" href="assets/app.css">
+  <script type="module" src="assets/js/editor.js"></script>
 </head>
-<body>
-  <header>
-    CodeVault
-    <button id="themeToggle" class="theme-btn">🌙</button>
-    <button class="logout" onclick="logout()">Logout</button>
-  </header>
-
-  <div class="center-page">
-    <div class="card">
-      <h2>Create New File</h2>
-      <form id="newFileForm">
-        <input type="text" name="filename" placeholder="File Name" required>
-        <textarea name="content" placeholder="Paste your code here..." required></textarea>
-        <button type="submit">Save File</button>
-      </form>
-      <button onclick="window.location.href='dashboard.html'">Back</button>
+<body data-page="new">
+  <div id="app" class="boot">
+    <div class="boot__inner">
+      <div class="boot__mark" aria-hidden="true">&lt;/&gt;</div>
+      <span class="boot__word">CodeVault</span>
+      <div class="boot__loader" aria-hidden="true"><span></span><span></span><span></span></div>
+      <span>Opening the editor…</span>
     </div>
   </div>
-
-<script>
-document.getElementById('newFileForm').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const data = new FormData(e.target);
-  const res = await fetch('/api/files', {
-    method: 'POST',
-    body: new URLSearchParams(data)
-  });
-  if (res.ok) {
-    alert('File saved');
-    window.location.href = 'dashboard.html';
-  } else {
-    alert(await res.text());
-  }
-});
-
-async function logout() {
-  await fetch('/api/logout');
-  window.location.href = 'index.html';
-}
-</script>
-<script src="theme.js"></script>
+  <noscript>
+    <p style="padding:24px;text-align:center">CodeVault needs JavaScript enabled to edit snippets.</p>
+  </noscript>
 </body>
 </html>
